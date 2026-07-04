@@ -1,0 +1,44 @@
+# Task 5. Сетевые политики для пользовательской пары сервисов.
+# Разрешают трафик в обе стороны ТОЛЬКО между front-end и back-end-api.
+# Любой под, попавший под podSelector политики, автоматически закрыт для
+# всего остального входящего трафика (deny by default).
+---
+# Входящий трафик к back-end-api — только от front-end
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: back-end-api-allow-from-front-end
+spec:
+  podSelector:
+    matchLabels:
+      role: back-end-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              role: front-end
+      ports:
+        - protocol: TCP
+          port: 80
+---
+# Входящий трафик к front-end — только от back-end-api
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: front-end-allow-from-back-end-api
+spec:
+  podSelector:
+    matchLabels:
+      role: front-end
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              role: back-end-api
+      ports:
+        - protocol: TCP
+          port: 80
